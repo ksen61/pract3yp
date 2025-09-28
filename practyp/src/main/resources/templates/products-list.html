@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Список продуктов</title>
+  <style>
+    :root {
+      --primary: #007bff;
+      --primary-dark: #0056b3;
+      --danger: #dc3545;
+      --success: #28a745;
+      --bg-light: #f9f9f9;
+      --card-bg: #fff;
+      --text-dark: #333;
+      --border-light: #e9ecef;
+      --shadow: 0 2px 10px rgba(0,0,0,0.08);
+      --radius: 10px;
+    }
+
+    body {
+        background: var(--bg-light);
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 40px 0;
+        color: var(--text-dark);
+    }
+
+    .container {
+        max-width: 1100px;
+        margin: auto;
+        background: var(--card-bg);
+        padding: 30px 30px 15px 30px;
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+    }
+
+    h1 {
+        margin-top: 0;
+        color: var(--primary);
+        font-weight: 800;
+        font-size: 2.2rem;
+        letter-spacing: 0.8px;
+    }
+
+    .actions {
+        margin-bottom: 22px;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+    }
+
+    .button {
+        background: var(--primary);
+        color: #fff;
+        padding: 8px 16px;
+        border: none;
+        border-radius: var(--radius);
+        text-decoration: none;
+        font-weight: 600;
+        transition: background 0.15s;
+        box-shadow: 0 1px 5px rgba(0,0,0,0.06);
+        cursor: pointer;
+        margin-right: 5px;
+    }
+    .button:hover { background: var(--primary-dark); }
+
+    .danger { background: var(--danger); }
+    .danger:hover { background: #a8232f; }
+
+    .success { background: var(--success); }
+    .success:hover { background: #207435; }
+
+    form {
+        margin-bottom: 22px;
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        padding: 12px 0;
+    }
+
+    input[type="text"], select {
+        padding: 7px 12px;
+        border: 1px solid var(--border-light);
+        border-radius: 7px;
+        font-size: 1rem;
+        background: #f6f6f7;
+        box-sizing: border-box;
+    }
+
+    label { font-size: 1rem; }
+
+    button[type="submit"] {
+        background: var(--primary);
+        border: none;
+        color: #fff;
+        font-weight: 600;
+        padding: 7px 15px;
+        border-radius: var(--radius);
+        transition: background 0.13s;
+    }
+    button[type="submit"]:hover { background: var(--primary-dark); }
+
+    table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        background: var(--card-bg);
+        margin-top: 12px;
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        font-size: 1rem;
+    }
+
+    thead th {
+        background: #eef2fa;
+        color: var(--text-dark);
+        padding: 13px 9px;
+        border-bottom: 2px solid var(--border-light);
+        font-weight: 700;
+    }
+
+    tbody tr {
+        transition: background 0.12s;
+    }
+    tbody tr:hover {
+        background: #f2f6fa;
+    }
+
+    td {
+        border-bottom: 1px solid var(--border-light);
+        padding: 11px 8px;
+    }
+
+    tr.deleted {
+        background: #fcf0f2;
+        color: gray;
+        text-decoration: line-through;
+    }
+
+    .tag {
+        display: inline-block;
+        background: #e4ecfa;
+        color: var(--primary-dark);
+        padding: 2px 8px;
+        border-radius: 6px;
+        margin-right: 4px;
+        font-size: 0.92em;
+    }
+
+    .actions-col form,
+    .actions-col a { display: inline-block; margin-right: 7px; }
+
+    .pagination {
+        margin-top: 28px;
+        text-align: right;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .pagination a {
+        text-decoration: none;
+        padding: 6px 12px;
+        border: 1px solid var(--border-light);
+        border-radius: 5px;
+        color: var(--primary-dark);
+        background: var(--card-bg);
+        transition: background, color, border-color 0.18s;
+    }
+    .pagination a:hover,
+    .pagination a.active {
+        background: var(--primary);
+        color: #fff;
+        border-color: var(--primary);
+    }
+    .warning {
+    background: #ffa500;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>Список продуктов</h1>
+  <div class="actions">
+    <a href="/" class="button">Назад</a>
+    <a href="/products/new" class="button">Добавить товар</a>
+  </div>
+
+  <form method="get" action="/products/list">
+    <input type="text" name="search" th:value="${search}" placeholder="Поиск по названию">
+    <select name="categoryId">
+      <option value="" th:selected="${categoryId == null}">Все категории</option>
+      <option th:each="cat : ${categories}"
+              th:value="${cat.id}"
+              th:text="${cat.name}"
+              th:selected="${categoryId == cat.id}"></option>
+    </select>
+    <label>
+      <input type="checkbox" name="showDeleted" th:checked="${showDeleted}"> Показывать удалённые
+    </label>
+    <button type="submit">Фильтровать</button>
+  </form>
+
+  <table>
+    <thead>
+    <tr>
+      <th>
+        <a th:href="@{/products/list(sort='id', dir=${sort=='id' &amp;&amp; dir=='asc' ? 'desc' : 'asc'},
+                        search=${search}, categoryId=${categoryId}, showDeleted=${showDeleted})}">ID</a>
+      </th>
+      <th>
+        <a th:href="@{/products/list(sort='name', dir=${sort=='name' &amp;&amp; dir=='asc' ? 'desc' : 'asc'},
+                        search=${search}, categoryId=${categoryId}, showDeleted=${showDeleted})}">Название</a>
+      </th>
+      <th>Описание</th>
+      <th>
+        <a th:href="@{/products/list(sort='price', dir=${sort=='price' &amp;&amp; dir=='asc' ? 'desc' : 'asc'},
+                        search=${search}, categoryId=${categoryId}, showDeleted=${showDeleted})}">Цена</a>
+      </th>
+      <th>Категория</th>
+      <th>Теги</th>
+      <th>Действия</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="product : ${productPage.content}" th:classappend="${product.deleted} ? 'deleted'">
+      <td th:text="${product.id}">ID</td>
+      <td th:text="${product.name}">Название</td>
+      <td th:text="${product.description}">Описание</td>
+      <td th:text="${product.price}">Цена</td>
+      <td th:text="${product.category != null ? product.category.name : ''}">Категория</td>
+      <td>
+        <span th:each="tag : ${product.tags}" th:text="${tag.name}" class="tag"></span>
+      </td>
+      <td class="actions-col">
+        <form th:action="@{/products/delete}" method="post">
+          <input type="hidden" name="id" th:value="${product.id}" />
+          <label>
+            <input type="checkbox" name="soft" th:checked="${product.deleted}" /> Лог. удалить
+          </label>
+          <button class="danger" type="submit">Удалить</button>
+        </form>
+        <form th:if="${product.deleted}" th:action="@{/products/restore}" method="post">
+          <input type="hidden" name="id" th:value="${product.id}" />
+          <button class="success" type="submit">Восстановить</button>
+        </form>
+        <a th:href="@{/products/edit/{id}(id=${product.id})}" class="button warning">Редактировать</a>
+      </td>
+    </tr>
+    </tbody>
+  </table>
+
+  <div class="pagination">
+    <span th:text="'Страница ' + ${productPage.number + 1} + ' из ' + ${productPage.totalPages}"></span>
+    <div th:if="${productPage.hasPrevious()}">
+      <a th:href="@{/products/list(page=${productPage.number - 1}, size=${size}, sort=${sort}, dir=${dir}, search=${search}, categoryId=${categoryId}, showDeleted=${showDeleted})}">Назад</a>
+    </div>
+    <div th:if="${productPage.hasNext()}">
+      <a th:href="@{/products/list(page=${productPage.number + 1}, size=${size}, sort=${sort}, dir=${dir}, search=${search}, categoryId=${categoryId}, showDeleted=${showDeleted})}">Вперед</a>
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${tag.id != null ? 'Редактировать тег' : 'Добавить тег'}"></title>
+    <style>
+        :root {
+            --primary: #007bff;
+            --primary-dark: #0056b3;
+            --success: #28a745;
+            --danger: #dc3545;
+            --bg-light: #f9f9f9;
+            --card-bg: #fff;
+            --text-dark: #333;
+            --border-light: #e9ecef;
+            --shadow: 0 2px 10px rgba(0,0,0,0.08);
+            --radius: 10px;
+        }
+
+        body {
+            background: var(--bg-light);
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 40px 0;
+            color: var(--text-dark);
+        }
+
+        .container {
+            max-width: 500px;
+            margin: auto;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        h1 {
+            margin-top: 0;
+            margin-bottom: 20px;
+            color: var(--primary);
+            text-align: center;
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        label {
+            font-weight: 600;
+        }
+
+        input[type="text"] {
+            padding: 10px;
+            font-size: 1rem;
+            border: 1px solid var(--border-light);
+            border-radius: 6px;
+            background: #f6f7fb;
+        }
+
+        button[type="submit"] {
+            padding: 10px 0;
+            background: var(--primary);
+            color: #fff;
+            font-weight: 700;
+            border: none;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        button[type="submit"]:hover { background: var(--primary-dark); }
+
+        a.back-link {
+            display: block;
+            text-align: center;
+            margin-top: 15px;
+            text-decoration: none;
+            color: var(--primary-dark);
+            font-weight: 600;
+        }
+        a.back-link:hover { color: var(--primary); }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1 th:text="${tag.id != null ? 'Редактировать тег' : 'Добавить тег'}"></h1>
+
+    <form th:action="@{${tag.id != null ? '/tags/update/' + tag.id : '/tags/save'}}"
+          method="post" th:object="${tag}">
+        <label>Название:</label>
+        <input type="text" th:field="*{name}" required/>
+        <div class="error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+
+        <button type="submit">Сохранить</button>
+    </form>
+
+    <a href="/tags/list" class="back-link">← Назад к списку тегов</a>
+</div>
+</body>
+</html>

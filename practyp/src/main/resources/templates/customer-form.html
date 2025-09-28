@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${customer.id != null ? 'Редактировать клиента' : 'Добавить клиента'}"></title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .container {
+            max-width: 500px;
+            margin: auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+        h1 { color: #007bff; text-align: center; margin-bottom: 20px; }
+        form { display: flex; flex-direction: column; gap: 15px; }
+        label { font-weight: 600; }
+        input { padding: 10px; border: 1px solid #ccc; border-radius: 6px; }
+        button { padding: 10px; background: #007bff; color: #fff; border: none; border-radius: 10px; cursor: pointer; font-weight: 700; }
+        button:hover { background: #0056b3; }
+        a.back { display: block; text-align: center; margin-top: 15px; color: #007bff; text-decoration: none; font-weight: 600; }
+        a.back:hover { color: #0056b3; }
+        .error { color: red; font-size: 0.9em; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1 th:text="${customer.id != null ? 'Редактировать клиента' : 'Добавить клиента'}"></h1>
+
+    <form th:action="@{${customer.id != null ? '/customers/update/' + customer.id : '/customers/save'}}"
+          th:object="${customer}" method="post">
+
+        <label>Имя:</label>
+        <input type="text" th:field="*{firstName}" required/>
+        <div class="error" th:if="${#fields.hasErrors('firstName')}" th:errors="*{firstName}"></div>
+
+        <label>Фамилия:</label>
+        <input type="text" th:field="*{lastName}" required/>
+        <div class="error" th:if="${#fields.hasErrors('lastName')}" th:errors="*{lastName}"></div>
+
+        <label>Email:</label>
+        <input type="email" th:field="*{email}" required/>
+        <div class="error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+
+        <label>Профиль:</label>
+        <select th:field="*{profile.id}" required>
+            <option th:each="prof : ${profiles}" th:value="${prof.id}" th:text="${prof.address}"></option>
+        </select>
+
+
+        <button type="submit">Сохранить</button>
+    </form>
+
+    <a href="/customers/list" class="back">← Назад к списку клиентов</a>
+</div>
+</body>
+</html>

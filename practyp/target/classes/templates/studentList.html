@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Управление студентами</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f4f6f8;
+      margin: 0;
+      padding: 20px;
+      color: #333;
+    }
+
+    h1, h2 {
+      color: #2c3e50;
+    }
+
+    .search-form {
+      background: #ffffff;
+      padding: 20px;
+      margin-bottom: 20px;
+      border-radius: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+
+    .search-form input[type="text"],
+    .search-form select {
+      padding: 8px 12px;
+      margin-right: 10px;
+      margin-bottom: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      width: 200px;
+    }
+
+    .search-form button, .search-form a {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .search-form button {
+      background-color: #007bff;
+      color: #fff;
+      transition: background 0.3s;
+    }
+
+    .search-form button:hover {
+      background-color: #0056b3;
+    }
+
+    .search-form a {
+      background-color: #6c757d;
+      color: #fff;
+      margin-left: 5px;
+    }
+
+    .search-form a:hover {
+      background-color: #495057;
+    }
+
+    form[action="/students/add"] input,
+    form[action="/students/update"] input {
+      padding: 8px 12px;
+      margin-right: 10px;
+      margin-bottom: 10px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+
+    form[action="/students/add"] button {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 6px;
+      background-color: #28a745;
+      color: #fff;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    form[action="/students/add"] button:hover {
+      background-color: #1e7e34;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+
+    th, td {
+      padding: 12px 15px;
+      text-align: left;
+    }
+
+    th {
+      background-color: #007bff;
+      color: #fff;
+      font-weight: 600;
+    }
+
+    tr:nth-child(even) {
+      background-color: #f8f9fa;
+    }
+
+    tr.deleted {
+      background-color: #ffe6e6 !important;
+      color: #a00;
+      text-decoration: line-through;
+    }
+
+    tr:hover {
+      background-color: #e2f0ff;
+    }
+
+    button {
+      cursor: pointer;
+      border-radius: 6px;
+      border: none;
+      padding: 5px 10px;
+      margin-right: 5px;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      opacity: 0.8;
+    }
+
+    .pagination {
+      margin: 20px 0;
+    }
+
+    .pagination a {
+      padding: 8px 12px;
+      margin: 0 3px;
+      border: 1px solid #ddd;
+      text-decoration: none;
+      border-radius: 6px;
+      color: #007bff;
+    }
+
+    .pagination .current {
+      background-color: #007bff;
+      color: white;
+      border: 1px solid #007bff;
+    }
+
+    .bulk-actions {
+      margin: 15px 0;
+      padding: 10px;
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+
+    .bulk-actions button {
+      background-color: #dc3545;
+      color: #fff;
+      transition: background 0.3s;
+    }
+
+    .bulk-actions button:hover {
+      background-color: #a71d2a;
+    }
+
+    input[type="checkbox"] {
+      transform: scale(1.2);
+      margin-right: 5px;
+    }
+  </style>
+</head>
+<body>
+<h1>Управление студентами</h1>
+
+<div class="search-form">
+  <form action="/students" method="get">
+    <div class="form-group">
+      <input type="text" name="searchTerm" th:value="${searchCriteria.searchTerm}" placeholder="Поиск по ФИО, email, группе...">
+    </div>
+
+    <div class="form-group">
+      <select name="groupFilter">
+        <option value="">Все группы</option>
+        <option th:each="group : ${allGroups}" th:value="${group}" th:text="${group}" th:selected="${searchCriteria.groupFilter == group}"></option>
+      </select>
+
+      <select name="courseFilter">
+        <option value="">Все курсы</option>
+        <option th:each="i : ${#numbers.sequence(1, 6)}" th:value="${i}" th:text="${i}" th:selected="${searchCriteria.courseFilter == i}"></option>
+      </select>
+
+      <label>
+        <input type="checkbox" name="showDeleted" th:checked="${searchCriteria.showDeleted}">
+        Показать удаленных
+      </label>
+
+      <input type="hidden" name="size" th:value="${searchCriteria.size}">
+    </div>
+
+    <button type="submit">Поиск</button>
+    <a th:href="@{/students}">Сбросить</a>
+  </form>
+</div>
+
+<h2>Добавить студента</h2>
+<form action="/students/add" method="post">
+  <input type="text" name="lastName" placeholder="Фамилия" required>
+  <input type="text" name="firstName" placeholder="Имя" required>
+  <input type="text" name="middleName" placeholder="Отчество">
+  <input type="email" name="email" placeholder="Email" required>
+  <input type="text" name="groupName" placeholder="Группа" required>
+  <input type="number" name="course" placeholder="Курс" min="1" max="6" required>
+  <button type="submit">Добавить студента</button>
+</form>
+
+<div class="bulk-actions">
+  <form action="/students/delete-multiple" method="post" id="bulkDeleteForm">
+    <input type="hidden" name="ids" id="selectedIds">
+    <label>
+      <input type="checkbox" name="softDelete" value="true" checked> Логическое удаление
+    </label>
+    <button type="button" onclick="deleteSelected()">Удалить выбранные</button>
+  </form>
+</div>
+
+<h2>Список студентов</h2>
+<div th:if="${#lists.isEmpty(students)}">
+  <p>Студенты не найдены</p>
+</div>
+
+<table>
+  <thead>
+  <tr>
+    <th><input type="checkbox" id="selectAll"></th>
+    <th>ID</th>
+    <th>ФИО</th>
+    <th>Email</th>
+    <th>Группа</th>
+    <th>Курс</th>
+    <th>Статус</th>
+    <th>Действия</th>
+  </tr>
+  </thead>
+  <tbody>
+  <tr th:each="student : ${students}" th:class="${student.deleted} ? 'deleted' : ''">
+    <td><input type="checkbox" th:value="${student.id}" class="student-checkbox"></td>
+    <td th:text="${student.id}"></td>
+    <td th:text="${student.lastName + ' ' + student.firstName + ' ' + student.middleName}"></td>
+    <td th:text="${student.email}"></td>
+    <td th:text="${student.groupName}"></td>
+    <td th:text="${student.course}"></td>
+    <td>
+      <span th:if="${student.deleted}" style="color: red;">Удален</span>
+      <span th:unless="${student.deleted}" style="color: green;">Активен</span>
+    </td>
+    <td>
+      <div th:unless="${student.deleted}">
+        <form action="/students/update" method="post" style="display: inline;">
+          <input type="hidden" name="id" th:value="${student.id}">
+          <input type="text" name="lastName" th:value="${student.lastName}" required>
+          <input type="text" name="firstName" th:value="${student.firstName}" required>
+          <input type="text" name="middleName" th:value="${student.middleName}">
+          <input type="email" name="email" th:value="${student.email}" required>
+          <input type="text" name="groupName" th:value="${student.groupName}" required>
+          <input type="number" name="course" th:value="${student.course}" min="1" max="6" required>
+          <button type="submit" style="background-color:#17a2b8; color:#fff;">Обновить</button>
+        </form>
+
+        <form action="/students/delete" method="post" style="display: inline;" class="single-delete-form">
+          <input type="hidden" name="id" th:value="${student.id}">
+          <label>
+            <input type="checkbox" class="soft-delete-checkbox" checked> Логическое удаление
+          </label>
+          <button type="button" class="single-delete-btn" style="background-color:#dc3545; color:#fff;">Удалить</button>
+        </form>
+
+      </div>
+
+      <div th:if="${student.deleted}">
+        <form action="/students/restore" method="post" style="display: inline;">
+          <input type="hidden" name="id" th:value="${student.id}">
+          <button type="submit" style="background-color:#28a745; color:#fff;">Восстановить</button>
+        </form>
+
+        <form action="/students/delete" method="post" style="display: inline;">
+          <input type="hidden" name="id" th:value="${student.id}">
+          <input type="hidden" name="softDelete" value="false">
+          <button type="submit" style="background-color:#6c757d; color:#fff;">Удалить навсегда</button>
+        </form>
+      </div>
+    </td>
+  </tr>
+  </tbody>
+</table>
+
+<div class="pagination" th:if="${paginationInfo.totalPages > 1}">
+  <span th:each="page : ${#numbers.sequence(0, paginationInfo.totalPages - 1)}">
+    <a th:if="${page != paginationInfo.currentPage}"
+       th:href="@{/students(searchTerm=${searchCriteria.searchTerm}, groupFilter=${searchCriteria.groupFilter}, courseFilter=${searchCriteria.courseFilter}, showDeleted=${searchCriteria.showDeleted}, page=${page}, size=${searchCriteria.size})}"
+       th:text="${page + 1}"></a>
+    <span th:unless="${page != paginationInfo.currentPage}" class="current" th:text="${page + 1}"></span>
+  </span>
+</div>
+
+<div>
+  <p>Показано: <span th:text="${paginationInfo.content.size()}"></span> из
+    <span th:text="${paginationInfo.totalElements}"></span> записей</p>
+</div>
+
+<script>
+  document.getElementById('selectAll').addEventListener('change', function() {
+      var checkboxes = document.getElementsByClassName('student-checkbox');
+      for (var checkbox of checkboxes) {
+          checkbox.checked = this.checked;
+      }
+  });
+
+  function deleteSelected() {
+    var checkboxes = document.getElementsByClassName('student-checkbox');
+    var selectedIds = [];
+    for (var checkbox of checkboxes) {
+        if (checkbox.checked) {
+            selectedIds.push(checkbox.value);
+        }
+    }
+
+    if (selectedIds.length === 0) {
+        alert('Выберите хотя бы одного студента');
+        return;
+    }
+
+    var softDeleteCheckbox = document.querySelector('input[name="softDelete"]');
+    var softDeleteValue = softDeleteCheckbox.checked;
+
+    if (confirm('Удалить выбранных студентов (' + selectedIds.length + ')?')) {
+        document.getElementById('selectedIds').value = selectedIds.join(',');
+        var form = document.getElementById('bulkDeleteForm');
+        var hidden = document.createElement('input');
+        hidden.type = 'hidden';
+        hidden.name = 'softDelete';
+        hidden.value = softDeleteValue;
+        form.appendChild(hidden);
+
+        form.submit();
+    }
+  }
+document.querySelectorAll('.single-delete-btn').forEach(function(button) {
+    button.addEventListener('click', function() {
+        var form = this.closest('form');
+        var id = form.querySelector('input[name="id"]').value;
+        var softDeleteCheckbox = form.querySelector('.soft-delete-checkbox');
+        var softDeleteValue = softDeleteCheckbox.checked;
+
+        if (confirm('Удалить студента ID ' + id + '?')) {
+            var hidden = document.createElement('input');
+            hidden.type = 'hidden';
+            hidden.name = 'softDelete';
+            hidden.value = softDeleteValue;
+            form.appendChild(hidden);
+
+            form.submit();
+        }
+    });
+});
+
+</script>
+</body>
+</html>
